@@ -28,3 +28,31 @@ require_once FIVEF_BK_DIR . '/includes/shortcode.php';
 if ( is_admin() ) {
 	require_once FIVEF_BK_DIR . '/includes/admin.php';
 }
+
+/*
+ * Contact Form 7 6.2+ needs PHP 8.3. While the website runs an older PHP, hide CF7 updates so
+ * the "Update" button and auto-updates can't install a version that takes the site down.
+ * Updates come back on their own once the site's PHP is 8.3 or newer.
+ */
+if ( PHP_VERSION_ID < 80300 ) {
+	add_filter(
+		'site_transient_update_plugins',
+		static function ( $updates ) {
+			if ( is_object( $updates ) && isset( $updates->response['contact-form-7/wp-contact-form-7.php'] ) ) {
+				$plugin = $updates->response['contact-form-7/wp-contact-form-7.php'];
+				if ( ! empty( $plugin->new_version ) && version_compare( $plugin->new_version, '6.2', '>=' ) ) {
+					unset( $updates->response['contact-form-7/wp-contact-form-7.php'] );
+				}
+			}
+			return $updates;
+		}
+	);
+	add_filter(
+		'auto_update_plugin',
+		static function ( $update, $item ) {
+			return ( isset( $item->slug ) && 'contact-form-7' === $item->slug ) ? false : $update;
+		},
+		20,
+		2
+	);
+}
