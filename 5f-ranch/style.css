@@ -937,3 +937,10 @@ body.blog .fivef-cat-pills > p a {
 	display: block;
 	margin-top: 0.5rem;
 }
+
+.fivef-video-portrait video {
+	max-width: 420px;
+	margin-inline: auto;
+	aspect-ratio: 9 / 16;
+	object-fit: cover;
+}

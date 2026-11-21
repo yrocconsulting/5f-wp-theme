@@ -105,6 +105,38 @@ $fivef_steps = array(
 
 <?php echo fivef_section( 'predator-feature' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 
+<?php if ( file_exists( get_theme_file_path( 'assets/photos/massive-boar.mp4' ) ) ) : ?>
+<!-- wp:group {"align":"full","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|60"},"margin":{"top":"0","bottom":"0"}}},"layout":{"type":"constrained"}} -->
+<div class="wp-block-group alignfull" style="margin-top:0;margin-bottom:0;padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--60)"><!-- wp:columns {"verticalAlignment":"center","align":"wide","style":{"spacing":{"blockGap":{"left":"var:preset|spacing|60"}}}} -->
+<div class="wp-block-columns alignwide are-vertically-aligned-center"><!-- wp:column {"verticalAlignment":"center","width":"55%"} -->
+<div class="wp-block-column is-vertically-aligned-center" style="flex-basis:55%"><!-- wp:heading {"level":2,"className":"is-style-eyebrow"} -->
+<h2 class="wp-block-heading is-style-eyebrow"><?php esc_html_e( 'Big Boars Live Here', '5f-ranch' ); ?></h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3,"textColor":"texas-tan","fontSize":"xx-large"} -->
+<h3 class="wp-block-heading has-texas-tan-color has-text-color has-xx-large-font-size"><?php esc_html_e( 'Taller Than the Hunter', '5f-ranch' ); ?></h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><?php esc_html_e( 'Not every hog is a giant, but the creek bottoms and feeders on 5F Ranch hold some true monsters. This boar came off the ranch and hung taller than the hunter standing next to him.', '5f-ranch' ); ?></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:buttons {"style":{"spacing":{"margin":{"top":"var:preset|spacing|40"}}}} -->
+<div class="wp-block-buttons" style="margin-top:var(--wp--preset--spacing--40)"><!-- wp:button -->
+<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( fivef_book_url( 'hog' ) ); ?>"><?php esc_html_e( 'Check Dates & Book', '5f-ranch' ); ?></a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:video {"className":"fivef-video fivef-video-portrait"} -->
+<figure class="wp-block-video fivef-video fivef-video-portrait"><video autoplay loop muted poster="<?php echo esc_url( get_theme_file_uri( 'assets/photos/massive-boar-poster.jpg' ) ); ?>" src="<?php echo esc_url( get_theme_file_uri( 'assets/photos/massive-boar.mp4' ) ); ?>" playsinline></video></figure>
+<!-- /wp:video --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group -->
+<?php endif; ?>
+
 <?php echo fivef_section( 'hunt-photos' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 
 <!-- wp:group {"align":"full","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|60"},"margin":{"top":"0","bottom":"0"}}},"layout":{"type":"constrained","contentSize":"860px"}} -->
