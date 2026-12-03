@@ -375,3 +375,76 @@ function fivef_gallery_markup( $items, $columns = 3, $class = '' ) {
 	}
 	return $out . '</figure>' . "\n" . '<!-- /wp:gallery -->';
 }
+
+/**
+ * Coming Soon mode: while the fivef_coming_soon option is on, visitors who aren't logged in
+ * see a holding page (HTTP 503, so search engines come back later). Logged-in users,
+ * wp-admin, the login page, REST and cron work as normal. The deploy sets the option from
+ * $fivef_coming_soon at the top of setup/site-setup.php.
+ */
+function fivef_coming_soon() {
+	if ( ! get_option( 'fivef_coming_soon' ) || is_user_logged_in() || is_admin() || wp_doing_cron() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return;
+	}
+	if ( false !== strpos( (string) ( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '' ), 'wp-login.php' ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		return;
+	}
+	nocache_headers();
+	status_header( 503 );
+	header( 'Retry-After: 86400' );
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+		define( 'DONOTCACHEPAGE', true );
+	}
+	$logo = esc_url( get_theme_file_uri( 'assets/images/logo-stacked-cream.svg' ) );
+	$bg   = esc_url( get_theme_file_uri( 'assets/photos/hero-trailcam.jpg' ) );
+	?><!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title><?php echo esc_html( get_bloginfo( 'name' ) ); ?> · Coming Soon</title>
+<link rel="icon" href="<?php echo esc_url( get_theme_file_uri( 'assets/images/favicon.svg' ) ); ?>" type="image/svg+xml">
+<style>
+	html, body { height: 100%; margin: 0; }
+	body {
+		display: flex; align-items: center; justify-content: center; text-align: center;
+		padding: 1.5rem; box-sizing: border-box;
+		background: #0e0d0b url('<?php echo $bg; // phpcs:ignore ?>') center / cover no-repeat;
+		color: #f3ead8; font-family: Georgia, 'Times New Roman', serif;
+	}
+	body::before { content: ""; position: fixed; inset: 0; background: rgba(14, 13, 11, 0.78); }
+	main { position: relative; max-width: 560px; }
+	img { width: 200px; max-width: 60vw; height: auto; }
+	h1 { font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; font-size: clamp(1.8rem, 6vw, 2.8rem); margin: 1.5rem 0 0.5rem; color: #d9c8a9; }
+	p { font-size: 1.05rem; line-height: 1.6; margin: 0; }
+	.rule { width: 60px; height: 1px; background: #c8963e; margin: 1.25rem auto; }
+	.small { font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase; color: #c8963e; }
+</style>
+</head>
+<body>
+<main>
+	<img src="<?php echo $logo; // phpcs:ignore ?>" alt="5F Ranch, Alvord, Texas">
+	<h1>Coming Soon</h1>
+	<div class="rule"></div>
+	<p>Our new website is on its way.</p>
+</main>
+</body>
+</html>
+	<?php
+	exit;
+}
+add_action( 'template_redirect', 'fivef_coming_soon', 0 );
+
+// In Coming Soon mode, don't take new bookings from logged-out visitors.
+add_filter(
+	'rest_pre_dispatch',
+	static function ( $result, $server, $request ) {
+		if ( get_option( 'fivef_coming_soon' ) && ! is_user_logged_in() && 0 === strpos( $request->get_route(), '/fivef/v1/book' ) ) {
+			return new WP_Error( 'fivef_coming_soon', 'Online booking is not available right now.', array( 'status' => 503 ) );
+		}
+		return $result;
+	},
+	10,
+	3
+);

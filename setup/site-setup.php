@@ -14,6 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit( "Run this with WP-CLI: wp eval-file setup/site-setup.php\n" );
 }
 
+// Coming Soon mode: true shows logged-out visitors a holding page; set to false to put the site back up.
+$fivef_coming_soon = true;
+
 $fivef_log = static function ( $msg ) {
 	if ( class_exists( 'WP_CLI' ) ) {
 		WP_CLI::log( $msg );
@@ -949,6 +952,11 @@ if ( ! get_option( 'fivef_setup_duck_daily' ) && function_exists( 'fivef_bk_set_
 	$fivef_log( "Duck hunts opened every day of the season: {$fivef_n} weekday mornings added" );
 	update_option( 'fivef_setup_duck_daily', 1, false );
 }
+
+if ( (bool) get_option( 'fivef_coming_soon' ) !== $fivef_coming_soon ) {
+	update_option( 'fivef_coming_soon', $fivef_coming_soon ? 1 : 0 );
+}
+$fivef_log( 'Coming Soon mode: ' . ( $fivef_coming_soon ? 'ON (logged-out visitors see the holding page)' : 'off' ) );
 
 flush_rewrite_rules( false );
 $fivef_log( '5F Ranch setup complete.' );
